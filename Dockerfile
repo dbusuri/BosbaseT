@@ -1,4 +1,4 @@
-FROM bosbase/bosbase:ve1
+FROM bosbase/bosbase:latest
 
 ENV GOMEMLIMIT=210MiB
 ENV GOMAXPROCS=1
