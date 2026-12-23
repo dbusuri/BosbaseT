@@ -2,7 +2,7 @@
 // Required server environment variables:
 //   FCM_WEBHOOK_URL    = https://your-webhook-url.com/notify
 //   FCM_WEBHOOK_SECRET = same value as WEBHOOK_SECRET on server.js
-
+console.log("FCM HOOK LOADED OK");
 function getStaffFcmTokens() {
   var tokens = [];
   try {
@@ -29,6 +29,7 @@ function sendFcmWebhook(payload) {
 
   var tokens = getStaffFcmTokens();
   if (tokens.length === 0) {
+    console.log("FCM hook skipped: no staff_users.fcmToken found");
     return;
   }
 
