@@ -1,8 +1,9 @@
 # Stage 1: Compile BosBase + eSuuq FCM push hooks (source is NOT kept in final image)
-FROM golang:1.24-alpine AS builder
+FROM golang:1.27-alpine AS builder
 WORKDIR /src
 
-RUN apk add --no-cache git ca-certificates
+ENV GOTOOLCHAIN=auto
+RUN apk add --no-cache ca-certificates
 
 COPY go.mod main.go ./
 RUN go get github.com/bosbase/bosbase@latest && go mod tidy
