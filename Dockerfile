@@ -1,19 +1,26 @@
-# Stage 1: Compile BosBase + eSuuq FCM push hooks (source is NOT kept in final image)
+# Stage 1: Download BosBase source snapshot & compile static linux/amd64 binary
 FROM golang:1.27-alpine AS builder
 WORKDIR /src
 
 ENV GOTOOLCHAIN=auto
-RUN apk add --no-cache ca-certificates
+ENV BOSBASE_COMMIT=194a963e25be
+
+# Fetch exact BosBase snapshot directly into ./bosbase (bypasses bosbase-enterprise module-path mismatch)
+RUN wget -qO /tmp/bosbase.tar.gz "https://github.com/bosbase/bosbase/archive/${BOSBASE_COMMIT}.tar.gz" \
+ && mkdir -p /src/bosbase \
+ && tar -xzf /tmp/bosbase.tar.gz --strip-components=1 -C /src/bosbase \
+ && rm /tmp/bosbase.tar.gz
 
 COPY go.mod main.go ./
-RUN go get github.com/bosbase/bosbase@latest && go mod tidy
-RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/bosbase .
+RUN go mod tidy
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o /out/bosbase .
 
-# Stage 2: Minimal runtime image matching your existing AletCloud BosBase setup
+# Stage 2: Minimal runtime image — zero apk wait, zero source code
 FROM alpine:3.20
 WORKDIR /pb
 
-RUN apk add --no-cache ca-certificates tzdata && mkdir -p /pb/pb_data
+RUN mkdir -p /pb/pb_data
+COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY --from=builder /out/bosbase /pb/bosbase
 
 ENV GOMEMLIMIT=210MiB

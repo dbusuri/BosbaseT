@@ -22,9 +22,10 @@ import (
 	"strings"
 	"sync"
 	"time"
+	_ "time/tzdata"
 
-	"github.com/bosbase/bosbase"
-	"github.com/bosbase/bosbase/core"
+	bosbase "github.com/bosbase/bosbase-enterprise"
+	"github.com/bosbase/bosbase-enterprise/core"
 )
 
 const (
